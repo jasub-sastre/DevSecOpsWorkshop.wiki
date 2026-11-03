@@ -50,3 +50,27 @@ La prueba de humo comprueba lo esencial: salud `UP`, versión desplegada, rechaz
 <img width="570" height="161" alt="E1-07" src="https://github.com/user-attachments/assets/c9e4cdf9-6f53-4f31-bce7-fb22ce4d6fc1" />
 
 > **Incidencia de entorno (no afecta al sistema):** durante esta prueba un programa de terceros (`WsToastNotification.exe`) ocupaba el puerto 8090 y respondía en lugar de la API (código `501`). Lo identificamos con `netstat` y `tasklist`, lo desinstalamos y confirmamos que el puerto quedó solo para Docker. Moraleja: antes de interpretar una prueba local, verificar qué proceso está escuchando.
+
+## 2. Mecanismo de despliegue (local)
+
+El despliegue lo hace `scripts/deploy.sh <imagen:tag>`, el **mismo script** que usará el pipeline en el runner. Hace cuatro cosas:
+
+1. Si la imagen viene de un registro (contiene `/`), la descarga; una imagen local se usa tal cual.
+2. Guarda en `~/.reservas-despliegue/` qué imagen estaba desplegada (`actual`) y cuál estaba antes (`anterior`).
+3. Ejecuta `docker compose up -d --no-build --wait`, que cambia **solo la imagen de la aplicación**.
+4. Espera a que los contenedores estén `healthy`; si no lo logran en 180 segundos, el script falla.
+
+Para practicarlo construimos dos versiones de la misma aplicación:
+
+```sh
+docker build --build-arg VERSION=1.0.0-v1 -t reservas:v1 .
+docker build --build-arg VERSION=1.0.0-v2 -t reservas:v2 .
+scripts/deploy.sh reservas:v1 && scripts/smoke-test.sh 1.0.0-v1
+scripts/deploy.sh reservas:v2 && scripts/smoke-test.sh 1.0.0-v2
+cat ~/.reservas-despliegue/actual ~/.reservas-despliegue/anterior
+```
+
+Después de desplegar la v2, el archivo `actual` contiene `reservas:v2` y `anterior` contiene `reservas:v1`. Cada despliegue se verifica con la prueba de humo indicando la versión esperada: si la aplicación responde otra versión, la prueba falla.
+
+
+<img width="566" height="388" alt="E1-13" src="https://github.com/user-attachments/assets/7bae7824-35e8-4bc1-8f68-990f28858feb" />
