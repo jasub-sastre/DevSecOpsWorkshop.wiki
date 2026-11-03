@@ -53,3 +53,42 @@ mvn -B test -Dtest=ArquitecturaTest -Dsurefire.failIfNoSpecifiedTests=false
 <img width="560" height="269" alt="E1-04-archunit" src="https://github.com/user-attachments/assets/de4aa48d-daef-4934-9e11-d4039d1ed7af" />
 
 **Por qué importa:** una violación del diseño puede compilar y pasar todas las pruebas de negocio y aun así romper la arquitectura (por ejemplo, usar una utilidad de Spring dentro de `Reserva`). Estas reglas hacen que ese cambio detenga el pipeline. La ejecución en rojo y su corrección se documentan en la sección siguiente (Ejercicio 3).
+
+## 3. Objetivo de nivel de servicio (SLO) con k6
+
+Un **SLO** es una promesa de calidad escrita como número. El de este sistema está en `perf/slo.js` como umbrales que k6 evalúa:
+
+| Umbral | Significado |
+|---|---|
+| `http_req_duration: p(95)<500` | El 95 % de las peticiones responde en menos de 500 ms. |
+| `http_req_failed: rate<0.01` | Menos del 1 % de las peticiones falla. |
+| `checks: rate>0.99` | Más del 99 % de las verificaciones funcionales pasa. |
+
+La prueba genera 20 iteraciones por segundo durante 30 segundos: 4 de cada 5 consultan reservas y 1 de cada 5 crea y cancela una. Se ejecuta con:
+
+```sh
+scripts/slo.sh
+```
+
+k6 corre como un servicio de Compose (perfil `pruebas`) en la misma red que la aplicación y guarda el resumen en `reportes/slo.txt`. Si un umbral no se cumple, k6 termina con código 99 y el script falla. **Es el mismo script que ejecuta el pipeline contra el sistema desplegado**, y de su resultado depende la reversión automática.
+
+**Resultado en nuestra máquina:**
+
+| Medida | Valor |
+|---|---|
+| p(95) de la duración de las peticiones | 61,3 ms (umbral: 500 ms) |
+| Peticiones fallidas | 0,00 % (umbral: menos del 1 %) |
+| Verificaciones exitosas | 100 % (826 de 826) |
+| Iteraciones | 600 a unas 20 por segundo |
+
+<img width="559" height="584" alt="E1-08" src="https://github.com/user-attachments/assets/4f09f234-aea6-46fc-920d-b0b02eb725fd" />
+
+### Hallazgo H-02: el costo de BCrypt y el SLO
+
+Con HTTP Basic, el servidor verifica la clave **en cada petición**. Con el costo por defecto de BCrypt (10), cada verificación tarda decenas de milisegundos y, bajo carga, el p95 de esta misma prueba subió a varios segundos (8,3 s según el enunciado), incumpliendo el SLO. Con costo 4 el p95 baja a decenas de milisegundos, como en nuestra medición.
+
+Decidimos **aceptar el riesgo** (hallazgo H-02 en `docs/seguridad.md`) usando costo 4 (`SeguridadConfig.COSTO_BCRYPT`), por esta razón: los hashes solo existen en memoria, porque las claves llegan por variables de entorno y nunca se guardan en disco ni en la base de datos. Un costo alto protege contra el robo de una base de hashes, y aquí no hay ninguna base de hashes que robar.
+
+Si las claves estuvieran almacenadas en la base de datos, la decisión cambiaría: ahí sí un costo bajo facilitaría descifrar los hashes robados, y habría que subir el costo y evitar verificarlos en cada petición, por ejemplo con tokens que se validan sin recalcular un hash. Esa es la corrección propuesta en el registro.
+
+**Por qué importa:** muestra que un control de seguridad (BCrypt) y un objetivo de desempeño (SLO) pueden entrar en conflicto, y que la decisión debe quedar justificada y registrada, no simplemente tomada.
