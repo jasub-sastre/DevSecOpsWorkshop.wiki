@@ -1,5 +1,11 @@
 ## 1. Ejecución local del sistema (Docker Compose)
 
+### Entorno de trabajo
+
+El sistema se ejecutó en Windows 11 con Git Bash. Las herramientas necesarias y sus versiones son: Java 21 (Temurin), Maven 3.9, Docker y Docker Compose, y Git.
+
+<img width="571" height="305" alt="E1-01" src="https://github.com/user-attachments/assets/fa9868da-3789-4e26-9c69-9a3a2fc6e6fb" />
+
 Antes de automatizar el despliegue en GitHub, levantamos el sistema completo en nuestra máquina para entender qué se va a desplegar. El sistema son dos contenedores: la API (`app`) y PostgreSQL (`postgres`).
 
 ```sh
