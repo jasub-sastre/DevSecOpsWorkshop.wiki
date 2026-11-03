@@ -13,3 +13,19 @@ El pipeline no contiene lógica propia escondida: los jobs llaman a los **mismos
 Los **umbrales** (cobertura, SLO, severidades) están escritos en el repositorio (`pom.xml`, `perf/slo.js`, scripts), no en la configuración de GitHub. Así nadie puede relajarlos desde una pantalla sin dejar un cambio revisable en el historial.
 
 > La descripción detallada de cada job, sus reportes y la ejecución en GitHub se documentan en la fase de integración continua.
+
+## Primera ejecución del pipeline en GitHub
+
+Con el repositorio público `jasub-sastre/DevSecOpsWorkshop` vacío, se publicó la rama `main` con `git push -u origin main`. Ese push dispara el workflow **CD** (`cd.yml`), que invoca primero al workflow **CI** (`ci.yml`) y, solo si este termina en verde, construye, escanea, publica y firma la imagen del servicio.
+
+El resultado de la primera ejecución fue:
+
+- Los **cinco trabajos de CI** terminaron en verde: build/pruebas/cobertura/arquitectura, SCA, SAST (CodeQL), secretos (Gitleaks) e imagen (Trivy).
+- El trabajo **Publicar la imagen en GHCR** terminó en verde.
+- Los trabajos de **despliegue y reversión** se omitieron, como se esperaba: el despliegue permanece desactivado hasta configurar el runner y la variable `DESPLIEGUE` (Fase 3).
+
+<img width="1309" height="649" alt="E2-01" src="https://github.com/user-attachments/assets/f435781f-7ac7-4a7e-a665-2f9fbf34b103" />
+
+La imagen quedó publicada en GitHub Container Registry con dos etiquetas: la versión del proyecto (`1.0.0`) y el identificador inmutable del commit (`sha-<commit>`), lo que permite trazar cada imagen hasta el código exacto que la produjo.
+
+<img width="1073" height="631" alt="E2-02" src="https://github.com/user-attachments/assets/94ac471b-4fbd-4080-8771-3fed36b74d32" />
