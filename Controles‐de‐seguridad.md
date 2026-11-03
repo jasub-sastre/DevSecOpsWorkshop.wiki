@@ -56,3 +56,17 @@ El SBOM no es un *quality gate* (no puede fallar el build): es el inventario de 
 <img width="566" height="137" alt="E1-12" src="https://github.com/user-attachments/assets/7318b34b-8a67-453e-9090-9f3eb0490834" />
 
 **Por qué importa:** cada control cubre un riesgo distinto (código propio, dependencias, imagen, secretos). Que ninguno falle hoy no es el objetivo: el objetivo es que **mañana** un cambio que introduzca un problema sea detenido antes de llegar a `main`. Eso se demuestra en la sección de pruebas del pipeline.
+
+## Dependabot y configuración de CodeQL
+
+Se activaron en el repositorio los controles de seguridad nativos de GitHub para la cadena de dependencias:
+
+- **Dependabot alerts:** GitHub compara las dependencias del `pom.xml` con su base de avisos de seguridad y alerta cuando aparece una vulnerabilidad publicada después del último escaneo del pipeline.
+- **Dependabot security updates:** ante una alerta, GitHub abre automáticamente un Pull Request con la versión corregida.
+- **Dependabot version updates:** configurado en `.github/dependabot.yml`, abre semanalmente Pull Requests de actualización de dependencias y de acciones de GitHub.
+
+<img width="1101" height="636" alt="E2-03" src="https://github.com/user-attachments/assets/b5851cf3-511f-4843-b99b-4d6698731c18" />
+
+**CodeQL en modo avanzado.** El análisis estático (SAST) se ejecuta desde nuestro propio workflow (`ci.yml`), lo que nos permite aplicar el umbral de severidad 7.0 y el registro de excepciones. Por eso la *configuración predeterminada* (default setup) de CodeQL se mantiene **desactivada**: tener ambas a la vez provoca un conflicto al subir los resultados SARIF.
+
+<img width="835" height="344" alt="E2-04" src="https://github.com/user-attachments/assets/d06155c3-f429-45b1-83a4-b93a6fb1f6cd" />
