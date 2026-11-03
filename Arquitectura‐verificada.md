@@ -14,7 +14,7 @@ Este comando hace tres cosas en orden:
 
 **Resultado en nuestra máquina:** `BUILD SUCCESS`, `All coverage checks have been met` y una cobertura del paquete `dominio` del **100 %**.
 
-[CAPTURA E1-02: final de `mvn -B verify` con "Tests run: 60", "Tests run: 4", "All coverage checks have been met" y "BUILD SUCCESS"]
+
 <img width="567" height="221" alt="E1-02x" src="https://github.com/user-attachments/assets/ceb557df-896a-4969-ab6b-8651360b6469" />
 
 <img width="565" height="135" alt="E1-02a" src="https://github.com/user-attachments/assets/6702c797-521c-4a6b-aee2-fd155122b94e" />
