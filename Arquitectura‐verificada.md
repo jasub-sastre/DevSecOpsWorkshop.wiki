@@ -92,3 +92,20 @@ Decidimos **aceptar el riesgo** (hallazgo H-02 en `docs/seguridad.md`) usando co
 Si las claves estuvieran almacenadas en la base de datos, la decisión cambiaría: ahí sí un costo bajo facilitaría descifrar los hashes robados, y habría que subir el costo y evitar verificarlos en cada petición, por ejemplo con tokens que se validan sin recalcular un hash. Esa es la corrección propuesta en el registro.
 
 **Por qué importa:** muestra que un control de seguridad (BCrypt) y un objetivo de desempeño (SLO) pueden entrar en conflicto, y que la decisión debe quedar justificada y registrada, no simplemente tomada.
+
+
+## Ejercicio 3: el dominio depende de Spring (violación y recuperación)
+
+**Cambio introducido.** En la rama `ejercicio/arquitectura-rota` se reemplazó, en la clase de dominio `Reserva`, la validación de Java puro `registradaPor == null || registradaPor.isBlank()` por `StringUtils.hasText(...)` de Spring, lo que obliga a importar `org.springframework.util.StringUtils` dentro de la capa de dominio.
+
+**Resultado (rojo).** El código compila y las pruebas de negocio pasan, pero las pruebas de arquitectura (ArchUnit) fallan con `Architecture Violation`: la regla de la arquitectura hexagonal prohíbe que el dominio dependa de frameworks. El check `Build, pruebas, cobertura y arquitectura` queda en rojo y el check de imagen no se ejecuta, porque depende de este.
+
+<img width="1314" height="648" alt="E2-16" src="https://github.com/user-attachments/assets/65cceb06-d9df-4a22-b7cc-cfb3fd065487" />
+
+**Recuperación (verde).** Se revirtió el cambio con `git revert`, lo que añade un nuevo commit que deshace el anterior y conserva a la vista la historia de fallo y corrección. El mismo check pasó a verde.
+
+<img width="694" height="647" alt="E2-17" src="https://github.com/user-attachments/assets/0a798b0a-9cc1-4bc4-966d-fdc83e2041f1" />
+
+El Pull Request se cerró sin integrar y la rama se eliminó.
+
+<img width="939" height="563" alt="E2-18" src="https://github.com/user-attachments/assets/34ac4f0a-c9b0-4197-80b5-838f33cf2a31" />
