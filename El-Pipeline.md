@@ -48,3 +48,14 @@ Cada ejecución de CI conserva como artefactos los reportes de los controles, qu
 | `reporte-imagen` | Escaneo de la imagen Docker con Trivy |
 
 <img width="1316" height="647" alt="E2-07-artifacts" src="https://github.com/user-attachments/assets/07760415-e42b-47ae-a546-382ac510a367" />
+
+
+## Integración a `main` con aprobación independiente
+
+Con el ruleset activo, el Pull Request de `integrantes.txt` solo pudo integrarse cuando se cumplieron tres condiciones: los cinco checks de CI en verde, la aprobación de una persona distinta al autor y la resolución de las alertas de code scanning de severidad alta.
+
+<img width="1270" height="663" alt="E2-09a" src="https://github.com/user-attachments/assets/918ba41a-943d-492c-bad4-2301ed8b3566" />
+
+Al integrar el Pull Request, el workflow **CD** se ejecutó sobre `main`: CI, publicación de la imagen en GHCR y omisión de los trabajos de despliegue (la ejecución en el runner se habilita en la siguiente fase).
+
+<img width="1160" height="517" alt="E2-09b" src="https://github.com/user-attachments/assets/cb4bd837-7157-4e07-8248-360e82e9f27a" />
