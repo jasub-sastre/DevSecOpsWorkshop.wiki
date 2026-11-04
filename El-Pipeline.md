@@ -59,3 +59,23 @@ Con el ruleset activo, el Pull Request de `integrantes.txt` solo pudo integrarse
 Al integrar el Pull Request, el workflow **CD** se ejecutó sobre `main`: CI, publicación de la imagen en GHCR y omisión de los trabajos de despliegue (la ejecución en el runner se habilita en la siguiente fase).
 
 <img width="1160" height="517" alt="E2-09b" src="https://github.com/user-attachments/assets/cb4bd837-7157-4e07-8248-360e82e9f27a" />
+
+
+## Registro de ejecuciones fallidas o anómalas
+
+Toda ejecución en rojo o detenida se registra con su causa. Las cuatro primeras son **fallos deliberados** de los ejercicios; las dos últimas son **incidentes de infraestructura** ajenos al código.
+
+| Rama / ejecución | Check afectado | Causa | ¿Deliberado? | Resolución |
+| --- | --- | --- | --- | --- |
+| `ejercicio/dependencia-vulnerable` ([FECHA]) | SCA e Imagen Docker | `commons-text` 1.9 con CVE-2022-42889 (crítica, con corrección) | Sí (Ejercicio 1) | Pull Request cerrado sin integrar |
+| `ejercicio/secreto-expuesto` ([FECHA]) | Secretos (Gitleaks) | Llave inventada en `application.properties`, presente en el historial | Sí (Ejercicio 2) | Pull Request cerrado sin integrar |
+| `ejercicio/arquitectura-rota` ([FECHA]) | Build, pruebas, cobertura y arquitectura | Dominio dependiente de `StringUtils` de Spring (Architecture Violation) | Sí (Ejercicio 3) | Revertido con `git revert`; check en verde; PR cerrado |
+| `ejercicio/sast-sin-tratar` ([FECHA]) | SAST (CodeQL) | Excepción de H-01 eliminada: hallazgo 8.8 sin tratar | Sí (Ejercicio 4) | Pull Request cerrado sin integrar |
+| `docs/integrantes`, evento *push* (2026-11-03) | Imagen Docker y escaneo (Trivy) | Fallo al descargar la base de datos Java de Trivy desde `mirror.gcr.io` (error 404), antes de analizar la imagen | No (infraestructura) | Se reejecutó el trabajo fallido; pasó en verde. No hubo cambios de código |
+| `ejercicio/secreto-expuesto` (2026-11-04) | Build, SCA y Secretos | Trabajos en cola por una **interrupción parcial de GitHub Actions** (estado publicado en githubstatus.com) | No (infraestructura) | Se esperó a que se resolviera la incidencia; los trabajos se ejecutaron sin cambios de código |
+
+<img width="1213" height="572" alt="E2-F01-trivy-java-db-404" src="https://github.com/user-attachments/assets/90f94354-3e9f-49fd-a71d-89f57605d731" />
+
+<img width="908" height="593" alt="E2-F02-jobs-en-cola" src="https://github.com/user-attachments/assets/51d075ff-fc20-4d66-876b-eeb7f91c0dde" />
+
+<img width="1065" height="443" alt="E2-F03-githubstatus-actions" src="https://github.com/user-attachments/assets/80ad57b4-752d-40d6-bc73-72cadf62b2d3" />
