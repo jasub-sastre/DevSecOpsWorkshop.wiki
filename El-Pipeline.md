@@ -79,3 +79,10 @@ Toda ejecución en rojo o detenida se registra con su causa. Las cuatro primeras
 <img width="908" height="593" alt="E2-F02-jobs-en-cola" src="https://github.com/user-attachments/assets/51d075ff-fc20-4d66-876b-eeb7f91c0dde" />
 
 <img width="1065" height="443" alt="E2-F03-githubstatus-actions" src="https://github.com/user-attachments/assets/80ad57b4-752d-40d6-bc73-72cadf62b2d3" />
+
+
+
+**Pull Requests de los ejercicios.** Los cuatro Pull Requests de los ejercicios aparecen como *cerrados sin integrar*; el único Pull Request integrado es el de `integrantes.txt`, aprobado por una segunda cuenta.
+
+<img width="844" height="616" alt="E2-21" src="https://github.com/user-attachments/assets/eb8c10f7-dcf7-4b32-a398-11cf7705b199" />
+
