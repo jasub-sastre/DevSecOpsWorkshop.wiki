@@ -112,3 +112,21 @@ El log del trabajo fallido muestra la vulnerabilidad detectada:
 **Desenlace.** El ruleset impidió la integración. El Pull Request se cerró **sin integrar** y la rama se eliminó, de modo que la dependencia vulnerable nunca llegó a `main`.
 
 <img width="824" height="632" alt="E2-12" src="https://github.com/user-attachments/assets/d7f0831e-995c-4211-af70-060384b8c894" />
+
+
+
+## Ejercicio 2: llave expuesta en un archivo de configuración
+
+**Cambio introducido.** En la rama `ejercicio/secreto-expuesto` se agregó al final de `application.properties` una línea `notificaciones.api-key=...` con un valor aleatorio inventado (generado localmente, nunca un secreto real).
+
+**Resultado.** El control **Secretos (Gitleaks)** falló, detectando la regla `generic-api-key` en `application.properties` (`leaks found: 1`), con el valor ofuscado como `REDACTED`.
+
+<img width="1301" height="674" alt="E2-13" src="https://github.com/user-attachments/assets/bf39d1ae-cd35-4ee3-9a7d-48a7765deebb" />
+
+**Borrar la línea no basta.** Se hizo un segundo commit que elimina la llave del archivo, pero el control **siguió en rojo**: Gitleaks revisa todo el historial de commits, y el secreto permanece en el primer commit de la rama.
+
+<img width="1247" height="667" alt="E2-14" src="https://github.com/user-attachments/assets/1785fd3e-fe87-4bee-8b26-4bbdb620c672" />
+
+**Lección.** Ante un secreto real, eliminarlo del código es insuficiente: hay que **rotarlo** (invalidarlo y generar uno nuevo) y, si es necesario, reescribir el historial. El Pull Request se cerró sin integrar y la rama se eliminó.
+
+<img width="822" height="672" alt="E2-15" src="https://github.com/user-attachments/assets/99fb4a33-4282-4f35-829b-c76c20b2b7d3" />
