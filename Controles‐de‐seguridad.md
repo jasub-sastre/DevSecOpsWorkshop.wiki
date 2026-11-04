@@ -130,3 +130,16 @@ El log del trabajo fallido muestra la vulnerabilidad detectada:
 **Lección.** Ante un secreto real, eliminarlo del código es insuficiente: hay que **rotarlo** (invalidarlo y generar uno nuevo) y, si es necesario, reescribir el historial. El Pull Request se cerró sin integrar y la rama se eliminó.
 
 <img width="822" height="672" alt="E2-15" src="https://github.com/user-attachments/assets/99fb4a33-4282-4f35-829b-c76c20b2b7d3" />
+
+
+## Ejercicio 4: hallazgo de SAST sin tratar
+
+**Cambio introducido.** En la rama `ejercicio/sast-sin-tratar` se eliminó del archivo `.github/codeql/excepciones-sast.txt` la línea del hallazgo **H-01** (CSRF deshabilitado, severidad 8.8), que está registrado como riesgo aceptado en `docs/seguridad.md`.
+
+**Resultado.** CodeQL sigue reportando el hallazgo, pero ahora el quality gate de SAST lo cuenta como **sin tratar** y el check `SAST (CodeQL)` falla (`[PENDIENTE] 8.8 java/spring-disabled-csrf-protection`, `1 sin tratar`). Los demás checks permanecen en verde.
+
+<img width="1299" height="632" alt="E2-19" src="https://github.com/user-attachments/assets/ba69f47f-1b3c-4d13-acba-b0c3c7972fe5" />
+
+**Lección.** Una excepción es una decisión de riesgo documentada, no un modo de silenciar al escáner: el hallazgo solo se tolera si existe su registro con justificación, y quitar ese registro sin corregir el código deja el pipeline en rojo. El Pull Request se cerró sin integrar y la rama se eliminó.
+
+<img width="909" height="622" alt="E2-20" src="https://github.com/user-attachments/assets/2046eca2-8dfa-4bc9-b11a-469b41c4698b" />
