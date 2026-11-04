@@ -93,3 +93,22 @@ Ningún cambio llega a `main` sin pasar por el pipeline y por una revisión huma
 **Aclaración sobre el equipo.** El proyecto lo desarrolla una sola persona; para cumplir la regla de aprobación independiente, una segunda cuenta de GitHub (colaboradora externa con permiso de escritura) revisa y aprueba cada Pull Request.
 
 **Hallazgo H-01 y la regla de code scanning.** La regla de code scanning lee las alertas de la pestaña *Security*, no el archivo de excepciones del pipeline. La alerta de CSRF (H-01, riesgo aceptado y documentado en `docs/seguridad.md`) se descartó allí como *Won't fix* con la misma justificación, para que ambos controles sean coherentes.
+
+
+## Ejercicio 1: dependencia con vulnerabilidad crítica
+
+**Cambio introducido.** En la rama `ejercicio/dependencia-vulnerable` se agregó al `pom.xml` la dependencia `org.apache.commons:commons-text:1.9`, afectada por **CVE-2022-42889** (conocida como *Text4Shell*, severidad crítica, con corrección disponible).
+
+**Resultado.** El código compila y las pruebas de negocio pasan, pero el pipeline bloquea el cambio en dos controles independientes: **SCA** (árbol de dependencias) e **Imagen Docker y escaneo** (el mismo jar dentro de la imagen). Build, SAST y Secretos permanecen en verde, lo que demuestra que cada control detecta una clase distinta de riesgo.
+
+<img width="605" height="647" alt="E2-10" src="https://github.com/user-attachments/assets/b3de9405-14a6-4c4b-8ea2-3fc7175a85f2" />
+
+El log del trabajo fallido muestra la vulnerabilidad detectada:
+
+<img width="1323" height="615" alt="E2-11a" src="https://github.com/user-attachments/assets/5a9102be-4f63-4dae-99cd-bc9d1848bb2d" />
+
+<img width="1307" height="604" alt="E2-11b" src="https://github.com/user-attachments/assets/81c45fcd-2346-4a61-9a62-9a33deaef2d2" />
+
+**Desenlace.** El ruleset impidió la integración. El Pull Request se cerró **sin integrar** y la rama se eliminó, de modo que la dependencia vulnerable nunca llegó a `main`.
+
+<img width="824" height="632" alt="E2-12" src="https://github.com/user-attachments/assets/d7f0831e-995c-4211-af70-060384b8c894" />
