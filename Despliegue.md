@@ -80,3 +80,45 @@ Después de desplegar la v2, el archivo `actual` contiene `reservas:v2` y `anter
 
 
 <img width="566" height="388" alt="E1-13" src="https://github.com/user-attachments/assets/7bae7824-35e8-4bc1-8f68-990f28858feb" />
+
+## 3. Despliegue continuo desde GitHub
+
+### 3.1 Runner autohospedado
+El despliegue se ejecuta en un runner autohospedado instalado en esta máquina (Windows 11 con WSL2 Ubuntu 24.04, Docker Engine y systemd). Se registró con las etiquetas `self-hosted`, `linux` y `dyas` y se instaló como servicio (`svc.sh install/start`) para que siga activo al cerrar la terminal. Para que el sistema sea alcanzable desde otros equipos se usó la red *mirrored* de WSL2 y una regla de entrada del firewall para el puerto 8090.
+
+**Riesgo y mitigación:** un runner autohospedado ejecuta en la máquina lo que diga el workflow. Por eso el repositorio exige aprobación para PR de colaboradores externos y los workflows solo usan el runner en `main`, en tags `v*` y en la reversión manual, nunca en Pull Requests (amenaza A7 de `docs/seguridad.md`).
+
+[CAPTURA E3-01: Settings > Actions > Runners con el runner Idle y las etiquetas self-hosted, linux, dyas]
+<img width="1185" height="411" alt="E3-01" src="https://github.com/user-attachments/assets/8f81b5e5-41c7-4fb4-8b6b-c697dc26f742" />
+
+[CAPTURA E3-02: `sudo ./svc.sh status` con el servicio active (running)]
+<img width="1102" height="411" alt="E3-02" src="https://github.com/user-attachments/assets/b00c9011-53e4-45df-91df-e14399186c7e" />
+
+### 3.2 Environment `produccion`
+Solo `main` y los tags `v*` pueden desplegar en este environment. Los secretos (`POSTGRES_PASSWORD`, `GESTOR_CLAVE`, `CONSULTA_CLAVE`) viven únicamente en GitHub, con valores generados con `openssl rand -base64 24`; las variables no sensibles (`POSTGRES_DB`, `POSTGRES_USER`, `GESTOR_USUARIO`, `CONSULTA_USUARIO`, `APP_URL`) son visibles. No se configuraron *Required reviewers*: es **despliegue continuo**, cada cambio aprobado y verificado llega a producción sin una aprobación manual adicional. Los jobs de despliegue se habilitan con la variable del repositorio `DESPLIEGUE = activo`.
+
+<img width="1176" height="608" alt="E3-03a" src="https://github.com/user-attachments/assets/64b76b85-5bd6-486c-bd5b-093878e841d1" />
+
+<img width="933" height="292" alt="E3-03b" src="https://github.com/user-attachments/assets/ccf18e0d-5455-409d-918d-ad95193ae970" />
+
+<img width="929" height="383" alt="E3-03c" src="https://github.com/user-attachments/assets/f3c0ddd2-5bd2-44b5-880d-95006501c4f1" />
+
+<img width="1257" height="576" alt="E3-04" src="https://github.com/user-attachments/assets/5fc22eec-58f5-4235-a997-68c95a6250ab" />
+
+### 3.3 Primer despliegue
+Al fusionar el PR del README (con aprobación de otro miembro), `cd.yml` ejecutó: los cinco jobs de CI, `Publicar la imagen en GHCR` (construye, escanea, genera el SBOM, publica y firma) y `Desplegar y verificar` en el runner `dyas`. Este último verifica la firma, despliega **por digest** (`@sha256:...`), ejecuta la prueba de humo y la prueba de carga del SLO y publica el artefacto `reporte-slo`.
+
+[CAPTURA E3-05: ejecución del CD con todos los jobs en verde]
+<img width="1262" height="623" alt="E3-05" src="https://github.com/user-attachments/assets/20ce382b-9c24-4b3e-b248-b325e9396e18" />
+
+<img width="1287" height="675" alt="E3-06aa" src="https://github.com/user-attachments/assets/1ae2db3a-1bf0-4c6c-9850-9f6512c2a811" />
+
+<img width="1297" height="667" alt="E3-06a" src="https://github.com/user-attachments/assets/af2e0ae7-d923-4f83-82e8-dbadad2f5832" />
+
+<img width="1292" height="618" alt="E3-07" src="https://github.com/user-attachments/assets/8c4dfaa7-9068-43c7-980b-0f40d45f6e5b" />
+
+Verificación desde otro dispositivo de la misma red:
+
+<img width="1065" height="489" alt="E3-08" src="https://github.com/user-attachments/assets/6e3bd566-b767-46cb-bbc9-773d1b569df1" />
+
+<img width="1197" height="654" alt="E3-09" src="https://github.com/user-attachments/assets/86cec715-1f97-48f4-8bd9-5e9ed29c2b14" />
