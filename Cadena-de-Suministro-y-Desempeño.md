@@ -89,3 +89,35 @@ El token duró unos minutos y ya no existe, así que su filtración no tendría 
 <img width="815" height="655" alt="E4-06a" src="https://github.com/user-attachments/assets/e45f39ec-26fe-4af7-a624-e2adc82d7c77" />
 
 <img width="1168" height="427" alt="E4-06b" src="https://github.com/user-attachments/assets/1602bb65-ae2a-434f-8c19-47fa6c4ad19c" />
+
+
+## 3. Métricas DORA
+
+**Qué son.** DORA mide el desempeño de entrega con cuatro números. El workflow `dora.yml` los calcula con `scripts/metricas-dora.sh`, que lee el historial de `cd.yml` en la API de GitHub. Cuenta como "despliegue" cada ejecución del job **Desplegar y verificar** disparada por un push a `main` o por un tag `vX.Y.Z`. La reversión manual no se cuenta.
+
+*Actions → Métricas DORA → Run workflow* (corre solo los lunes a las 7:00 hora de Colombia).
+
+<img width="1000" height="608" alt="E4-07" src="https://github.com/user-attachments/assets/c9d96114-9964-4889-81bb-aa5cacee688e" />
+
+| Métrica | Valor |
+|---|---|
+| Despliegues revisados | 5 (4 exitosos, 1 fallido) |
+| Frecuencia de despliegue | 4 despliegues exitosos por semana |
+| Tiempo de espera de los cambios (mediana) | 10 min |
+| Tasa de fallos de los cambios | 20 % |
+| Tiempo de restauración (mediana) | 24 min |
+
+### Cómo leer cada valor
+
+- **Frecuencia (4 por semana).** Los 5 despliegues ocurrieron en un par de días. El script nunca divide por menos de una semana, así que el número es en realidad "4 despliegues exitosos en la primera semana de vida del pipeline". Con más semanas de historial el promedio sería otro. Se lee como tendencia, no como meta.
+- **Tiempo de espera (10 min).** Va desde el commit hasta que su versión queda desplegada y verificada. Incluye el pipeline completo: CI, publicación y firma de la imagen, despliegue en el runner, prueba de humo y prueba de carga del SLO. Es corto porque el pipeline está automatizado de punta a punta y porque el commit que se mide es el de fusión del Pull Request, no el primer commit de la rama.
+- **Tasa de fallos (20 %).** Es 1 de 5: el despliegue del Ejercicio 5 (PR #12), que pasó los cinco checks del Pull Request pero incumplió el SLO (p95 = 768.68 ms frente a un umbral de 500 ms). Los checks de un PR no miden tiempo; solo la prueba de carga posterior al despliegue lo detectó.
+- **Tiempo de restauración (24 min).** Va desde ese despliegue fallido hasta el siguiente exitoso, que fue el del PR de reversión (#13, ejecución CD #12). La reversión automática devolvió el servicio a la versión anterior en el mismo job, antes de que existiera el PR; la métrica, en cambio, cuenta hasta que la rama `main` volvió a quedar sana, por eso es más conservadora que el tiempo real sin servicio.
+
+### Para discutir (preguntas del README)
+
+**¿Qué métrica empeora si se sube el umbral de cobertura y el pipeline tarda más?** El tiempo de espera de los cambios: cada minuto extra del pipeline se suma de punta a punta. También bajaría la frecuencia si los equipos agrupan cambios para no esperar. A cambio, la tasa de fallos podría bajar si ese umbral atrapa errores antes.
+
+**¿Cuál mejora si la prueba de carga detecta en el pipeline un problema que antes llegaba a producción?** El tiempo de restauración: la detección y la reversión son automáticas y duran minutos, en lugar de esperar a que alguien lo note. El problema deja de llegar a usuarios de forma prolongada. Aun así, ese despliegue fallido cuenta en la tasa de fallos: la métrica mide cuántos cambios fallan, no cuánto daño hicieron.
+
+> Con solo 5 despliegues un único fallo mueve la tasa 20 puntos; estos valores son una foto del taller, no una conclusión estadística.
