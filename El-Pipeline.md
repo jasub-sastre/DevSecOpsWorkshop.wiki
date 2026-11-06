@@ -86,3 +86,17 @@ Toda ejecución en rojo o detenida se registra con su causa. Las cuatro primeras
 
 <img width="844" height="616" alt="E2-21" src="https://github.com/user-attachments/assets/eb8c10f7-dcf7-4b32-a398-11cf7705b199" />
 
+
+## Despliegue continuo (cd.yml)
+`cd.yml` se ejecuta en cada cambio que llega a `main` y en cada tag `vX.Y.Z`, y también manualmente (`workflow_dispatch`) para revertir. Tiene tres jobs además de reutilizar `ci.yml`:
+
+| Job | Dónde corre | Qué hace |
+|---|---|---|
+| `Publicar la imagen en GHCR` | runner de GitHub | construye la imagen, la escanea con Trivy, genera el SBOM, la publica con las etiquetas versión y `sha-<commit>`, la firma sin llaves con cosign y adjunta el SBOM como atestación |
+| `Desplegar y verificar` | runner `dyas` (esta máquina) | verifica la firma, despliega por digest (`@sha256:`), ejecuta la prueba de humo y la prueba de carga del SLO, publica `reporte-slo` y, si algo falla, revierte solo |
+| `Reversión manual` | runner `dyas` | verifica la firma de la imagen indicada, la despliega y ejecuta la prueba de humo |
+
+Los jobs del runner solo se ejecutan si la variable `DESPLIEGUE` vale `activo`, y usan el environment `produccion` (secretos y variables propios, solo para `main` y tags `v*`). Un solo despliegue corre a la vez (`concurrency`). Los Pull Requests nunca usan el runner.
+
+[CAPTURA E3-05: ejecución del CD con todos los jobs en verde]
+<img width="1262" height="623" alt="E3-05" src="https://github.com/user-attachments/assets/b8065711-ff8d-4ead-a731-b826d60aa9a1" />
