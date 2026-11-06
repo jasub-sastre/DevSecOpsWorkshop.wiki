@@ -109,3 +109,15 @@ Si las claves estuvieran almacenadas en la base de datos, la decisión cambiarí
 El Pull Request se cerró sin integrar y la rama se eliminó.
 
 <img width="939" height="563" alt="E2-18" src="https://github.com/user-attachments/assets/34ac4f0a-c9b0-4197-80b5-838f33cf2a31" />
+
+
+## SLO verificado sobre el sistema desplegado
+El SLO (p95 < 500 ms y errores < 1 %, definido en `perf/slo.js`) no se mide solo en local: el job `Desplegar y verificar` ejecuta `scripts/slo.sh` con k6 contra el sistema ya desplegado en el runner y publica el reporte como artefacto `reporte-slo`. En el Ejercicio 5 este control detectó una versión lenta (p95 = 768.68 ms) que las pruebas del Pull Request no podían ver, y desencadenó la reversión automática.
+
+<img width="1287" height="675" alt="E3-06aa" src="https://github.com/user-attachments/assets/767aff8f-9b31-486c-8c39-d7ea29f6452b" />
+
+<img width="1297" height="667" alt="E3-06a" src="https://github.com/user-attachments/assets/2aef350c-4df6-4053-a968-081031e6818c" />
+
+<img width="1292" height="618" alt="E3-07" src="https://github.com/user-attachments/assets/a135cf92-d480-473e-acfd-7e7f32dd1b1f" />
+
+<img width="1309" height="579" alt="E3-16" src="https://github.com/user-attachments/assets/d2f7e55d-19ad-43bb-a3b8-1b9481197321" />
