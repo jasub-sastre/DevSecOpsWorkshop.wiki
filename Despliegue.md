@@ -134,10 +134,10 @@ git push origin v1.1.0
 
 El tag lanzó el workflow CD, que publicó la imagen con las etiquetas `1.1.0` y `sha-<commit>`, la firmó y la desplegó en el runner. Se creó además el Release `v1.1.0` en GitHub con el registro de cambios. El sistema desplegado informa la versión en `/actuator/info`.
 
-[CAPTURA E3-10: página del paquete con las etiquetas 1.1.0 y sha-<commit>]
+<img width="1040" height="572" alt="E3-10" src="https://github.com/user-attachments/assets/512ff091-64fd-473b-b0fb-ee55546733fe" />
 
-[CAPTURA E3-11: ejecución del CD disparada por el tag v1.1.0, en verde]
+<img width="1202" height="325" alt="E3-11" src="https://github.com/user-attachments/assets/92b5d2d4-e34f-4591-ae81-a9967dafe819" />
 
-[CAPTURA E3-12: página del Release v1.1.0]
+<img width="1242" height="548" alt="E3-12" src="https://github.com/user-attachments/assets/f020c5ee-8728-4369-8b14-8970accf61e7" />
 
 > **Nota:** la etiqueta `1.0.0` se publicó dos veces (primer push y fusión del README), por lo que apunta a la imagen más reciente. Por eso las reversiones usan la etiqueta inmutable `sha-<commit>`, que nunca cambia.
