@@ -122,3 +122,22 @@ Verificación desde otro dispositivo de la misma red:
 <img width="1065" height="489" alt="E3-08" src="https://github.com/user-attachments/assets/6e3bd566-b767-46cb-bbc9-773d1b569df1" />
 
 <img width="1197" height="654" alt="E3-09" src="https://github.com/user-attachments/assets/86cec715-1f97-48f4-8bd9-5e9ed29c2b14" />
+
+
+### 3.4 Publicación de la versión v1.1.0
+Una versión se publica con un tag `vX.Y.Z`. Primero se actualizó `<version>` en el `pom.xml` a `1.1.0` y se creó `CHANGELOG.md` mediante un Pull Request aprobado por otro miembro; después se creó y subió el tag:
+
+```sh
+git tag v1.1.0
+git push origin v1.1.0
+```
+
+El tag lanzó el workflow CD, que publicó la imagen con las etiquetas `1.1.0` y `sha-<commit>`, la firmó y la desplegó en el runner. Se creó además el Release `v1.1.0` en GitHub con el registro de cambios. El sistema desplegado informa la versión en `/actuator/info`.
+
+[CAPTURA E3-10: página del paquete con las etiquetas 1.1.0 y sha-<commit>]
+
+[CAPTURA E3-11: ejecución del CD disparada por el tag v1.1.0, en verde]
+
+[CAPTURA E3-12: página del Release v1.1.0]
+
+> **Nota:** la etiqueta `1.0.0` se publicó dos veces (primer push y fusión del README), por lo que apunta a la imagen más reciente. Por eso las reversiones usan la etiqueta inmutable `sha-<commit>`, que nunca cambia.
